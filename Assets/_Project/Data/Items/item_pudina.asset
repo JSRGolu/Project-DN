@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5566827c51d9141d68fd78f5cdf0b170, type: 3}
+  m_Name: item_pudina
+  m_EditorClassIdentifier: Assembly-CSharp::DoNumberi.Inventory.ItemSO
+  itemId: item_pudina
+  displayName: Pudina
+  icon: {fileID: 0}
+  unitWeightGrams: 10
+  maxStackSize: 20
+  basePriceINR: 6
+  isContraband: 0
+  tintColor: {r: 0.24, g: 0.78, b: 0.56, a: 1}

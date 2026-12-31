@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5566827c51d9141d68fd78f5cdf0b170, type: 3}
+  m_Name: item_aphone16
+  m_EditorClassIdentifier: Assembly-CSharp::DoNumberi.Inventory.ItemSO
+  itemId: item_aphone16
+  displayName: aPhone 16 Copy
+  icon: {fileID: 0}
+  unitWeightGrams: 220
+  maxStackSize: 5
+  basePriceINR: 3500
+  isContraband: 1
+  tintColor: {r: 0.32, g: 0.54, b: 0.92, a: 1}
