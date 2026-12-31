@@ -53,6 +53,8 @@ namespace DoNumberi.Vehicles
     [RequireComponent(typeof(Rigidbody))]
     public abstract class VehicleControllerBase : MonoBehaviour, IInteractable
     {
+        public static VehicleControllerBase ActiveMountedVehicle { get; private set; }
+
         [Header("Vehicle Config")]
         [SerializeField] protected VehicleSO data;
         [SerializeField] protected Transform bodyMesh;
@@ -62,11 +64,13 @@ namespace DoNumberi.Vehicles
         [SerializeField] protected Transform cockpitSteerPivot;
         [SerializeField] protected Vector3 cockpitSteerAxis = Vector3.up;
         [SerializeField] protected float cockpitMaxSteerDeg = 28f;
+        [SerializeField] protected float cockpitSteerSign = -1f; // -1 for car Z-axis wheel, +1 for bike/auto Y-axis handlebar
         [SerializeField] protected float driverEyeOffsetY = 0.72f;
         [SerializeField] protected float passengerEyeOffsetY = 0.72f;
         [SerializeField] protected bool hideHandsWhileSeated = true;
 
         [Header("Physics & Suspension")]
+        [SerializeField] protected LayerMask groundMask = ~0;
         [SerializeField] protected Vector3 centerOfMassOffset = new Vector3(0f, -0.35f, 0f);
         [SerializeField] protected float maxSteerAngle = 30f;
         [SerializeField] protected float steerResponseSpeed = 6.5f;
@@ -85,6 +89,7 @@ namespace DoNumberi.Vehicles
         [Header("First-Person Camera Feel")]
         [SerializeField] protected float baseFov = 72f;
         [SerializeField] protected float maxFovBoost = 7f;
+        [SerializeField] protected float maxSeatedLookYawDeg = 115f;
         [SerializeField] protected float camPitchEffect = 1.4f;
         [SerializeField] protected float camRollEffect = 1.8f;
 
@@ -109,6 +114,7 @@ namespace DoNumberi.Vehicles
         private GameObject _riderObj;
         private CharacterController _riderCC;
         private Transform _riderCameraRoot;
+        private PlayerFPSController _riderFps;
         private CinemachineCamera _riderFpCam;
         private Vector3 _savedCameraLocalPos;
         private GameObject _riderHandsRig;
@@ -189,6 +195,7 @@ namespace DoNumberi.Vehicles
 
         private void OnDestroy()
         {
+            if (ActiveMountedVehicle == this) ActiveMountedVehicle = null;
             _moveAction?.Dispose();
             _handbrakeAction?.Dispose();
             _hornAction?.Dispose();
@@ -237,6 +244,7 @@ namespace DoNumberi.Vehicles
             if (IsMounted || interactor == null || role == VehicleSeatRole.None) return;
 
             OccupiedRole = role;
+            ActiveMountedVehicle = this;
             _riderObj = interactor;
             _riderCC = interactor.GetComponent<CharacterController>();
             _mountCooldown = 0.25f;
@@ -255,6 +263,12 @@ namespace DoNumberi.Vehicles
             }
 
             _riderCameraRoot = _riderObj.transform.Find("CameraRoot");
+            _riderFps = _riderObj.GetComponent<PlayerFPSController>();
+            if (_riderFps != null)
+            {
+                _riderFps.SetSeatedLookLimits(maxSeatedLookYawDeg);
+            }
+
             if (_riderCameraRoot != null)
             {
                 _savedCameraLocalPos = _riderCameraRoot.localPosition;
@@ -282,6 +296,7 @@ namespace DoNumberi.Vehicles
             if (!IsMounted) return;
 
             OccupiedRole = VehicleSeatRole.None;
+            if (ActiveMountedVehicle == this) ActiveMountedVehicle = null;
             IsHandbraking = false;
 
             if (_riderFpCam != null)
@@ -289,6 +304,11 @@ namespace DoNumberi.Vehicles
                 LensSettings lens = _riderFpCam.Lens;
                 lens.FieldOfView = baseFov;
                 _riderFpCam.Lens = lens;
+            }
+
+            if (_riderFps != null)
+            {
+                _riderFps.ResetSeatedLook();
             }
 
             if (_riderCameraRoot != null)
@@ -314,6 +334,7 @@ namespace DoNumberi.Vehicles
 
             _riderObj = null;
             _riderCC = null;
+            _riderFps = null;
             _riderCameraRoot = null;
             _riderFpCam = null;
             _riderHandsRig = null;
@@ -465,7 +486,7 @@ namespace DoNumberi.Vehicles
                 -transform.up,
                 _rayHits,
                 maxRayDist,
-                ~0,
+                groundMask,
                 QueryTriggerInteraction.Ignore
             );
 
@@ -604,7 +625,7 @@ namespace DoNumberi.Vehicles
             // Live Cockpit Steering Wheel / Handlebar rotation
             if (cockpitSteerPivot != null)
             {
-                float angle = -CurrentSteerNormalized * cockpitMaxSteerDeg;
+                float angle = CurrentSteerNormalized * cockpitMaxSteerDeg * cockpitSteerSign;
                 cockpitSteerPivot.localRotation = _baseCockpitSteerRot * Quaternion.AngleAxis(angle, cockpitSteerAxis);
             }
 
@@ -644,13 +665,16 @@ namespace DoNumberi.Vehicles
                 _camRollOffset = Mathf.Lerp(_camRollOffset, targetRoll, dt * 8f);
 
                 _riderCameraRoot.localPosition = new Vector3(0f, eyeY, 0f);
-                Vector3 curEuler = _riderCameraRoot.localEulerAngles;
-                _riderCameraRoot.localRotation = Quaternion.Euler(curEuler.x, 0f, _camRollOffset);
+                if (_riderFps != null)
+                {
+                    _riderFps.SetSeatedCameraFeel(_camPitchOffset, _camRollOffset);
+                }
             }
         }
 
         private void TriggerHorn()
         {
+            Core.GameEvents.RaiseVehicleHorn(transform.position);
             Collider[] hits = Physics.OverlapSphere(transform.position, 14f);
             for (int i = 0; i < hits.Length; i++)
             {

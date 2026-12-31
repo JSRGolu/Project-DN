@@ -122,6 +122,40 @@ namespace DoNumberi.Inventory
             return true;
         }
 
+        public void LoadState(
+            string bagGearId,
+            string jacketGearId,
+            System.Collections.Generic.List<ItemStack> stacks,
+            ItemDatabaseSO database)
+        {
+            EquippedBag = database != null ? database.FindGear(bagGearId) : null;
+            EquippedJacket = database != null ? database.FindGear(jacketGearId) : null;
+            RecalculateCapacity();
+
+            Backpack.stacks.Clear();
+            if (stacks != null)
+            {
+                for (int i = 0; i < stacks.Count; i++)
+                {
+                    ItemStack s = stacks[i];
+                    if (s == null || s.quantity <= 0) continue;
+
+                    // Refresh display/weight/stack limits from ItemDatabaseSO if available
+                    ItemSO def = database != null ? database.FindItem(s.itemId) : null;
+                    if (def != null)
+                    {
+                        s.displayName = def.displayName;
+                        s.unitWeightGrams = def.unitWeightGrams;
+                        s.maxStackSize = def.maxStackSize;
+                        s.isContraband = def.isContraband;
+                    }
+                    Backpack.stacks.Add(s);
+                }
+            }
+
+            GameEvents.RaiseInventoryUpdated();
+        }
+
         private void RecalculateCapacity()
         {
             int slots = baseSlots

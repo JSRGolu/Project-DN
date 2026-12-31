@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e36c594ff66745ffa156655c85ae484, type: 3}
+  m_Name: ItemDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::DoNumberi.Inventory.ItemDatabaseSO
+  items:
+  - {fileID: 11400000, guid: f8228cbe5df124ff2bdd118a7c4d63de, type: 2}
+  - {fileID: 11400000, guid: 346e9a69e99544a9a81fa1dacfb07aa6, type: 2}
+  - {fileID: 11400000, guid: 6840b6c8987d349e2bcd2afebfb53b0a, type: 2}
+  - {fileID: 11400000, guid: 7080125dc3ba04c8988f99b810e6556f, type: 2}
+  - {fileID: 11400000, guid: 1c6ddb6f43bd9450eb26303c8470ce0d, type: 2}
+  gear:
+  - {fileID: 11400000, guid: 41af177d3ae6d4692b59611af15728a6, type: 2}
+  - {fileID: 11400000, guid: 5adc00705d2da439bad7add0162f3548, type: 2}

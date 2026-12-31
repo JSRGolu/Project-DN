@@ -10,6 +10,8 @@ namespace DoNumberi.Phone
     /// </summary>
     public class PhoneNotificationUI : MonoBehaviour
     {
+        public static PhoneNotificationUI Instance { get; private set; }
+
         [SerializeField] private RectTransform toastPanel;
         [SerializeField] private Text titleText;
         [SerializeField] private Text bodyText;
@@ -21,11 +23,23 @@ namespace DoNumberi.Phone
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+            Instance = this;
+
             if (toastPanel != null)
             {
                 toastPanel.anchoredPosition = _hiddenPos;
                 toastPanel.gameObject.SetActive(false);
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         private void OnEnable()

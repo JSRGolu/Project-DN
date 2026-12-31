@@ -160,6 +160,7 @@ namespace DoNumberi.Player
             _isSwinging = true;
 
             bool hasWeapon = EquippedWeapon != null;
+            Core.GameEvents.RaiseWeaponSwing(ActiveWeaponLabel);
             FirstPersonHandsRig handsRig = GetComponentInChildren<FirstPersonHandsRig>();
             if (handsRig != null)
             {
@@ -291,6 +292,7 @@ namespace DoNumberi.Player
             if (target != null)
             {
                 target.ApplyLightMeleeHit(damage, bestHit.point, impulse);
+                Core.GameEvents.RaiseMeleeImpact(bestHit.point, true);
                 TotalHitsLanded++;
                 return true;
             }
@@ -299,6 +301,7 @@ namespace DoNumberi.Player
             if (rb != null && !rb.isKinematic)
             {
                 rb.AddForceAtPosition(impulse, bestHit.point, ForceMode.Impulse);
+                Core.GameEvents.RaiseMeleeImpact(bestHit.point, false);
                 TotalHitsLanded++;
                 return true;
             }

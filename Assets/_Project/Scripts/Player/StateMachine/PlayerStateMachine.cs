@@ -92,6 +92,7 @@ namespace DoNumberi.Player.StateMachine
             RegisterState(new States.PlayerPhoneState(this));
             RegisterState(new States.PlayerInventoryState(this));
             RegisterState(new States.PlayerVehicleState(this));
+            RegisterState(new States.PlayerMinigameState(this));
         }
 
         public void RegisterState(IPlayerState state)

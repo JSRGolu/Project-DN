@@ -116,7 +116,7 @@ namespace DoNumberi.Player
 
             bool isMoving = fpsController != null &&
                 fpsController.IsGrounded &&
-                (Mathf.Abs(InputAxisX()) > 0.05f || Mathf.Abs(InputAxisY()) > 0.05f);
+                fpsController.CurrentPlanarSpeed > 0.25f;
 
             float freq = idleBobFreq;
             float amp = idleBobAmp;
@@ -154,22 +154,6 @@ namespace DoNumberi.Player
                 leftArmPivot.localPosition = _leftRestPos + new Vector3(-0.04f, -0.02f, -0.05f) * _punchOffset;
                 leftArmPivot.localRotation = _leftRestRot * Quaternion.Euler(10f * _punchOffset, -8f * _punchOffset, 0f);
             }
-        }
-
-        private float InputAxisX()
-        {
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb == null) return 0f;
-            return (kb.dKey.isPressed || kb.rightArrowKey.isPressed ? 1f : 0f) -
-                   (kb.aKey.isPressed || kb.leftArrowKey.isPressed ? 1f : 0f);
-        }
-
-        private float InputAxisY()
-        {
-            var kb = UnityEngine.InputSystem.Keyboard.current;
-            if (kb == null) return 0f;
-            return (kb.wKey.isPressed || kb.upArrowKey.isPressed ? 1f : 0f) -
-                   (kb.sKey.isPressed || kb.downArrowKey.isPressed ? 1f : 0f);
         }
     }
 }

@@ -31,6 +31,8 @@ namespace DoNumberi.Player
         [SerializeField] private float mouseSensitivity = 0.14f;
         [SerializeField] private float minPitch = -82f;
         [SerializeField] private float maxPitch = 82f;
+        [SerializeField] private float seatedMinPitch = -42f;
+        [SerializeField] private float seatedMaxPitch = 48f;
 
         [Header("Optional Head Bob")]
         [SerializeField] private bool enableHeadBob = true;
@@ -41,6 +43,7 @@ namespace DoNumberi.Player
         public bool IsCrouching { get; private set; }
         public bool IsSprinting { get; private set; }
         public bool IsGrounded => _cc != null && _cc.isGrounded;
+        public float CurrentPlanarSpeed => _planarVelocity.magnitude;
         public Transform CameraRoot => cameraRoot;
 
         private CharacterController _cc;
@@ -54,10 +57,35 @@ namespace DoNumberi.Player
         private Vector3 _planarVelocity;
         private float _verticalVelocity;
         private float _pitch;
+        private float _seatedYaw;
+        private float _seatedRollOffset;
+        private float _seatedPitchOffset;
+        private float _maxSeatedYaw = 115f;
         private float _coyoteTimer;
         private float _currentEyeY;
         private float _bobTimer;
         private float _cameraPunchPitch;
+
+        public void SetSeatedLookLimits(float maxYawDeg)
+        {
+            _maxSeatedYaw = Mathf.Clamp(maxYawDeg, 30f, 170f);
+            _seatedYaw = 0f;
+            _pitch = Mathf.Clamp(_pitch, seatedMinPitch, seatedMaxPitch);
+            transform.localRotation = Quaternion.identity;
+        }
+
+        public void SetSeatedCameraFeel(float pitchOffset, float rollOffset)
+        {
+            _seatedPitchOffset = pitchOffset;
+            _seatedRollOffset = rollOffset;
+        }
+
+        public void ResetSeatedLook()
+        {
+            _seatedYaw = 0f;
+            _seatedPitchOffset = 0f;
+            _seatedRollOffset = 0f;
+        }
 
         private void Awake()
         {
@@ -181,18 +209,40 @@ namespace DoNumberi.Player
             // Unity 6 New Input System Pointer/delta is already per-frame pixel delta:
             // never multiply by Time.deltaTime.
             Vector2 look = _lookAction.ReadValue<Vector2>() * mouseSensitivity;
-            _pitch = Mathf.Clamp(_pitch - look.y, minPitch, maxPitch);
-            transform.Rotate(Vector3.up * look.x);
-
             _cameraPunchPitch = Mathf.Lerp(_cameraPunchPitch, 0f, Time.deltaTime * 14f);
 
-            if (cameraRoot != null)
+            var fsm = StateMachine.PlayerStateMachine.Instance;
+            bool isSeated = fsm != null && fsm.IsInState<StateMachine.States.PlayerVehicleState>();
+
+            if (isSeated)
             {
-                cameraRoot.localRotation = Quaternion.Euler(
-                    Mathf.Clamp(_pitch + _cameraPunchPitch, minPitch, maxPitch),
-                    0f,
-                    0f
-                );
+                // Realistic seated human head turn: clamp yaw (shoulder check, no owl 180°/360° neck!)
+                _seatedYaw = Mathf.Clamp(_seatedYaw + look.x, -_maxSeatedYaw, _maxSeatedYaw);
+                _pitch = Mathf.Clamp(_pitch - look.y, seatedMinPitch, seatedMaxPitch);
+                transform.localRotation = Quaternion.identity;
+
+                if (cameraRoot != null)
+                {
+                    cameraRoot.localRotation = Quaternion.Euler(
+                        Mathf.Clamp(_pitch + _seatedPitchOffset, seatedMinPitch, seatedMaxPitch),
+                        _seatedYaw,
+                        _seatedRollOffset
+                    );
+                }
+            }
+            else
+            {
+                _pitch = Mathf.Clamp(_pitch - look.y, minPitch, maxPitch);
+                transform.Rotate(Vector3.up * look.x);
+
+                if (cameraRoot != null)
+                {
+                    cameraRoot.localRotation = Quaternion.Euler(
+                        Mathf.Clamp(_pitch + _cameraPunchPitch, minPitch, maxPitch),
+                        0f,
+                        0f
+                    );
+                }
             }
         }
 
@@ -296,6 +346,7 @@ namespace DoNumberi.Player
             {
                 _verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
                 _coyoteTimer = 0f;
+                Core.GameEvents.RaisePlayerJump();
             }
 
             _verticalVelocity += gravity * Time.deltaTime;

@@ -15,13 +15,5 @@ namespace DoNumberi.Player.StateMachine.States
         public override bool CanAttack => false;
         public override bool CanInteract => false;
         public override bool UnlockCursor => false;
-
-        public override void Enter()
-        {
-            if (Machine.FpsController != null)
-            {
-                Machine.FpsController.InputLocked = false;
-            }
-        }
     }
 }

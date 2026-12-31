@@ -12,6 +12,8 @@ namespace DoNumberi.Vehicles
         {
             visualMaxLeanDeg = 6f;
             leanInward = false;
+            cockpitSteerSign = 1f; // +Y axis: negative = left (A), positive = right (D)
+            maxSeatedLookYawDeg = 120f; // Open-side E-Rickshaw shoulder check
             base.Awake();
         }
     }

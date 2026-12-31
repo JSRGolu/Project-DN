@@ -12,6 +12,8 @@ namespace DoNumberi.Vehicles
         {
             visualMaxLeanDeg = 18f;
             leanInward = true;
+            cockpitSteerSign = 1f; // +Y axis: negative = left (A), positive = right (D)
+            maxSeatedLookYawDeg = 130f; // Open two-wheeler shoulder check
             rollStiffness = 6500f;
             rollDamping = 700f;
             base.Awake();

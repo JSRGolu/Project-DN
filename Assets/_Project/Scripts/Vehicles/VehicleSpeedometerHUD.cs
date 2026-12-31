@@ -16,8 +16,6 @@ namespace DoNumberi.Vehicles
         [SerializeField] private Text vehicleNameText;
         [SerializeField] private Text hintText;
 
-        private VehicleControllerBase[] _cachedVehicles;
-
         public void SetReferences(GameObject rootPanel, Text speed, Text vehName, Text hint)
         {
             panel = rootPanel;
@@ -28,7 +26,6 @@ namespace DoNumberi.Vehicles
 
         private void Start()
         {
-            _cachedVehicles = FindObjectsByType<VehicleControllerBase>(FindObjectsSortMode.None);
             if (panel != null) panel.SetActive(false);
         }
 
@@ -36,15 +33,9 @@ namespace DoNumberi.Vehicles
         {
             var fsm = PlayerStateMachine.Instance;
             bool inVehicle = fsm != null && fsm.IsInState<PlayerVehicleState>();
+            VehicleControllerBase active = VehicleControllerBase.ActiveMountedVehicle;
 
-            if (!inVehicle)
-            {
-                if (panel != null && panel.activeSelf) panel.SetActive(false);
-                return;
-            }
-
-            VehicleControllerBase active = FindMountedVehicle();
-            if (active == null)
+            if (!inVehicle || active == null)
             {
                 if (panel != null && panel.activeSelf) panel.SetActive(false);
                 return;
@@ -64,21 +55,6 @@ namespace DoNumberi.Vehicles
                     ? "W/S Gas/Brake  •  A/D Steer  •  Space Handbrake  •  H Horn  •  F Exit"
                     : "Passenger Seat  •  E Exit";
             }
-        }
-
-        private VehicleControllerBase FindMountedVehicle()
-        {
-            if (_cachedVehicles != null)
-            {
-                for (int i = 0; i < _cachedVehicles.Length; i++)
-                {
-                    if (_cachedVehicles[i] != null && _cachedVehicles[i].IsMounted)
-                    {
-                        return _cachedVehicles[i];
-                    }
-                }
-            }
-            return null;
         }
     }
 }
