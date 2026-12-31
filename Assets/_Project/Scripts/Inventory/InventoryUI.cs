@@ -199,6 +199,20 @@ namespace DoNumberi.Inventory
             if (rootPanel != null) rootPanel.SetActive(open);
             if (storagePanel != null) storagePanel.SetActive(open && ActiveBox != null);
 
+            var fsm = DoNumberi.Player.StateMachine.PlayerStateMachine.Instance;
+            if (fsm != null)
+            {
+                if (open)
+                {
+                    fsm.TransitionTo<DoNumberi.Player.StateMachine.States.PlayerInventoryState>();
+                }
+                else if (fsm.IsInState<DoNumberi.Player.StateMachine.States.PlayerInventoryState>())
+                {
+                    fsm.TransitionTo<DoNumberi.Player.StateMachine.States.PlayerLocomotionState>();
+                }
+                return;
+            }
+
             if (fpsController != null)
             {
                 fpsController.InputLocked = open;

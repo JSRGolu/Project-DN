@@ -74,13 +74,9 @@ namespace DoNumberi.Player
             _moveAction = new InputAction("Move", InputActionType.Value);
             _moveAction.AddCompositeBinding("2DVector")
                 .With("Up", "<Keyboard>/w")
-                .With("Up", "<Keyboard>/upArrow")
                 .With("Down", "<Keyboard>/s")
-                .With("Down", "<Keyboard>/downArrow")
                 .With("Left", "<Keyboard>/a")
-                .With("Left", "<Keyboard>/leftArrow")
-                .With("Right", "<Keyboard>/d")
-                .With("Right", "<Keyboard>/rightArrow");
+                .With("Right", "<Keyboard>/d");
             _moveAction.AddBinding("<Gamepad>/leftStick");
 
             _lookAction = new InputAction("Look", InputActionType.Value);
@@ -153,9 +149,20 @@ namespace DoNumberi.Player
                 return;
             }
 
-            UpdateLook();
-            UpdateCrouch();
-            UpdateMovement();
+            var fsm = StateMachine.PlayerStateMachine.Instance;
+            bool canLook = fsm == null || fsm.CurrentState == null || fsm.CurrentState.CanLook;
+            bool canMove = fsm == null || fsm.CurrentState == null || fsm.CurrentState.CanMove;
+
+            if (canLook)
+            {
+                UpdateLook();
+            }
+
+            if (canMove)
+            {
+                UpdateCrouch();
+                UpdateMovement();
+            }
         }
 
         private void LockCursor(bool locked)

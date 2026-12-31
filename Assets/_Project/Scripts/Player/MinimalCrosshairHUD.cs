@@ -30,7 +30,7 @@ namespace DoNumberi.Player
 
             if (controlsText != null)
             {
-                controlsText.text = "WASD Move | Shift Sprint | C/Ctrl Crouch | Space Jump | E Grab | G Drop | LMB Hit | I/Tab Inventory | V FP/TP View | MMB Cursor";
+                controlsText.text = "WASD Move | Shift Sprint | C/Ctrl Crouch | Space Jump | E Grab/Ride | F Drive | G Drop | LMB Hit | I/Tab Bag | ↑ Phone | MMB Cursor";
             }
         }
 
@@ -59,7 +59,11 @@ namespace DoNumberi.Player
                     bag = $"   |   BAG: {bp.stacks.Count}/{bp.MaxSlots} ({bp.CurrentWeightGrams}/{bp.MaxWeightGrams}g)";
                 }
 
-                statusText.text = $"WEAPON: {weapon}   |   STANCE: {stance}   |   HITS: {hits}{bag}";
+                string state = StateMachine.PlayerStateMachine.Instance != null
+                    ? StateMachine.PlayerStateMachine.Instance.CurrentStateName
+                    : "";
+
+                statusText.text = $"STATE: {state}   |   WEAPON: {weapon}   |   STANCE: {stance}   |   HITS: {hits}{bag}";
             }
         }
     }

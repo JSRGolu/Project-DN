@@ -125,6 +125,12 @@ namespace DoNumberi.Player
 
         private void Update()
         {
+            var fsm = StateMachine.PlayerStateMachine.Instance;
+            if (fsm != null && fsm.CurrentState != null && !fsm.CurrentState.CanAttack)
+            {
+                return;
+            }
+
             if (fpsController != null && fpsController.InputLocked)
             {
                 return;
